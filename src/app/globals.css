@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: "Sukhumvit Set", "Noto Sans Thai", ui-sans-serif, system-ui,
+    sans-serif;
+}
