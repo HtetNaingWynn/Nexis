@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { prisma } from "./prisma";
 
 const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
@@ -51,24 +52,48 @@ export async function clearSession(): Promise<void> {
   cookieStore.delete(COOKIE_NAME);
 }
 
+const userSelect = {
+  id: true,
+  name: true,
+  email: true,
+  role: true,
+  phone: true,
+  address: true,
+} as const;
+
 export async function getCurrentUser() {
   const session = await getSession();
   if (!session) return null;
-  const user = await prisma.user.findUnique({
+
+  return prisma.user.findUnique({
     where: { id: session.userId },
-    select: { id: true, name: true, email: true, role: true, phone: true, address: true },
+    select: userSelect,
   });
-  return user;
 }
 
-export async function requireAuth() {
-  const user = await getCurrentUser();
-  if (!user) throw new Error("Unauthorized");
+export async function requireAuth(redirectPath = "/") {
+  const session = await getSession();
+  const next = redirectPath.startsWith("/") ? redirectPath : "/";
+  const loginUrl = `/login?redirect=${encodeURIComponent(next)}`;
+
+  if (!session) {
+    redirect(loginUrl);
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.userId },
+    select: userSelect,
+  });
+
+  if (!user) {
+    redirect(`/api/auth/clear-session?redirect=${encodeURIComponent(loginUrl)}`);
+  }
+
   return user;
 }
 
 export async function requireAdmin() {
-  const user = await requireAuth();
-  if (user.role !== "ADMIN") throw new Error("Forbidden");
+  const user = await requireAuth("/admin");
+  if (user.role !== "ADMIN") redirect("/");
   return user;
 }

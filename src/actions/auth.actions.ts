@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { setSession, clearSession } from "@/lib/auth";
 import { loginSchema, registerSchema } from "@/lib/validations";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
 
 export async function loginAction(formData: FormData) {
   const data = {
@@ -24,11 +23,12 @@ export async function loginAction(formData: FormData) {
   const valid = await bcrypt.compare(data.password, user.password);
   if (!valid) return { error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" };
 
+  await clearSession();
   await setSession({ userId: user.id, email: user.email, role: user.role });
 
-  const cookieStore = await cookies();
-  const redirectTo = cookieStore.get("redirect")?.value || "/";
-  redirect(redirectTo);
+  const redirectTo = (formData.get("redirect") as string) || "/";
+  const safeRedirect = redirectTo.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : "/";
+  redirect(safeRedirect);
 }
 
 export async function registerAction(formData: FormData) {
@@ -59,6 +59,7 @@ export async function registerAction(formData: FormData) {
     },
   });
 
+  await clearSession();
   await setSession({ userId: user.id, email: user.email, role: user.role });
   redirect("/");
 }

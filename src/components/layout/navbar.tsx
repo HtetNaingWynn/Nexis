@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { useLanguage } from "@/contexts/language-context";
 
@@ -109,8 +108,11 @@ export function Navbar({ user, cartCount }: NavbarProps) {
                 )}
               </div>
             ) : (
-              <Link href="/login">
-                <Button variant="primary" size="sm">{n.login}</Button>
+              <Link
+                href="/login"
+                className="inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 bg-orange-500 text-white hover:bg-orange-600 px-3 py-1.5 text-sm"
+              >
+                {n.login}
               </Link>
             )}
           </nav>

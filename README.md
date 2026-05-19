@@ -240,23 +240,23 @@ npm install
 ```
 
 ### 3. Setup Environment Variables
-Create a file named `.env` in the root directory (or review the default `.env` already present):
+Create a file named `.env` in the root directory.
+
+**Local development with Supabase (recommended for production parity):**
 ```env
-DATABASE_URL="file:./dev.db"
-JWT_SECRET="nexis-super-secret-key-change-in-production-2026"
+DATABASE_URL="postgresql://postgres.[REF]:[PASSWORD]@....pooler.supabase.com:6543/postgres?pgbouncer=true"
+DIRECT_URL="postgresql://postgres.[REF]:[PASSWORD]@....pooler.supabase.com:5432/postgres"
+JWT_SECRET="your-long-random-secret"
 NEXT_PUBLIC_SITE_URL="http://localhost:3000"
 ```
 
-### 4. Initialize and Seed the Relational Database
-Run the helper setup script which pushes the schema, generates the local Prisma Client, and populates the database with default products, categories, and test accounts:
-```bash
-npm run setup
-```
+See **[docs/SUPABASE-VERCEL.md](docs/SUPABASE-VERCEL.md)** for full Supabase + Vercel setup.
 
-*Note: This command runs under-the-hood migrations:*
-* `prisma db push` (Constructs tables inside `prisma/dev.db`)
-* `prisma generate` (Generates type-safe database query types)
-* `tsx prisma/seed.ts` (Seeds default product models)
+### 4. Initialize and Seed the Database
+```bash
+npx prisma db push
+npm run db:seed
+```
 
 ### 5. Launch the Development Server
 Start the Next.js local server:

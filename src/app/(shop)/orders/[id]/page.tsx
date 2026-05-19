@@ -14,8 +14,8 @@ interface Props {
 const statusFlow = ["PENDING", "PAID", "SHIPPED", "DELIVERED"];
 
 export default async function OrderDetailPage({ params }: Props) {
-  const user = await requireAuth();
   const { id } = await params;
+  const user = await requireAuth(`/orders/${id}`);
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const o = dict.orders;

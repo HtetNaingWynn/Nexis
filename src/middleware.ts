@@ -29,13 +29,9 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if ((pathname === "/login" || pathname === "/register") && isAuthenticated) {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
-
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/cart", "/checkout", "/orders/:path*", "/login", "/register"],
+  matcher: ["/admin/:path*", "/cart", "/checkout", "/orders/:path*"],
 };

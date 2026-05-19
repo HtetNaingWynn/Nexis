@@ -7,7 +7,7 @@ import { getLocale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n";
 
 export default async function CheckoutPage() {
-  const user = await requireAuth();
+  const user = await requireAuth("/checkout");
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const c = dict.checkout;
